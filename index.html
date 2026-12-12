@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AvioQ</title>
-<meta name="claude:search" content="A small five-page tool for the Doha Bank Qatar Airways Privilege Club Visa Infinite credit card. Enter a spend in Qatari riyals to see the Avios and Qpoints earned, track monthly card perks such as cinema tickets, gym sessions, valet parking and car washes, browse the card's travel, lifestyle and shopping benefits, and read the earn rates. Plain, minimal layout in English and Arabic.">
+<meta name="claude:search" content="AvioQ: a small five-page tool for the Doha Bank Qatar Airways Privilege Club Visa Infinite credit card. Enter a spend in Qatari riyals to see the Avios and Qpoints earned, track monthly card perks such as cinema tickets, gym sessions, valet parking and car washes, browse the card's travel, lifestyle and shopping benefits, and read the earn rates. Plain, minimal layout in English and Arabic.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)">
@@ -63,7 +63,7 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
 </style>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 15.5l7.5-7.5M13.5 8l2.8.4-.4 2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="15" r="1.3" fill="currentColor"/></svg><span><span data-i="brand">Avio</span> <span class="hidesm" data-i="brandTail">Q</span></span></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 15.5l7.5-7.5M13.5 8l2.8.4-.4 2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="15" r="1.3" fill="currentColor"/></svg><span data-i="brand">AvioQ</span></div>
     <button class="lang" id="lang" type="button" aria-label="Switch language">العربية</button>
   </div>
   <nav class="nav" aria-label="Pages">
@@ -370,7 +370,7 @@ h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}
 
   const I18N = {
     en:{
-      brand:"Doha Bank - QR Privilege Club", brandTail:"Calculator",
+      brand:"AvioQ",
       tabCalc:"Calculate", tabTracker:"Tracker", tabBenefits:"Benefits", tabValet:"Valet", tabRates:"Rates",
       title:"How many Avios will I earn?", lead:"Enter what you spend on the card.",
       spendLbl:"I spend about", wantLbl:"I earned about", qar:"QAR", aviosUnit:"Avios", perMonth:"per month", perYear:"per year",
@@ -404,7 +404,7 @@ h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}
       pm:"per month", py:"per year", lang:"العربية", dir:"ltr"
     },
     ar:{
-      brand:"بنك الدوحة - نادي الامتياز QR", brandTail:"الحاسبة",
+      brand:"AvioQ",
       tabCalc:"الحاسبة", tabTracker:"السجل", tabBenefits:"المزايا", tabValet:"صف السيارات", tabRates:"المعدلات",
       title:"كم أفيوس سأكسب؟", lead:"أدخل ما تنفقه على البطاقة.",
       spendLbl:"أنفق تقريباً", wantLbl:"كسبت تقريباً", qar:"ر.ق", aviosUnit:"أفيوس", perMonth:"شهرياً", perYear:"سنوياً",
@@ -471,7 +471,7 @@ h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}
     document.documentElement.setAttribute("lang", lang);
     document.querySelectorAll("[data-i]").forEach(el => { const v = t[el.dataset.i]; if (typeof v === "string") el.textContent = v; });
     $("lang").textContent = t.lang;
-    document.title = lang === "ar" ? "حاسبة أفيوس" : "Doha Bank Avios Calculator";
+    document.title = "AvioQ";
   }
 
   /* ---- calculator ---- */

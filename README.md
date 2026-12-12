@@ -21,10 +21,10 @@ English and Arabic (RTL). Light and dark mode. Installable on a phone as an app.
 
 ## Deploy on GitHub Pages
 
-1. Create a new repository (for example `qr-avios`) and upload these files to its root.
+1. In the `AvioQ` repository, upload these files to its root.
 2. In the repository go to **Settings → Pages**.
 3. Under **Build and deployment**, set *Source* to **Deploy from a branch**, pick the `main` branch and the `/ (root)` folder, then **Save**.
-4. After a minute the site is live at `https://<your-username>.github.io/qr-avios/`.
+4. After a minute the site is live at `https://<your-username>.github.io/AvioQ/`.
 5. On your phone open that address, then **Share → Add to Home Screen** (iOS) or the **Install app** prompt (Android). Open `…/#valet` to land on the valet list.
 
 Every later change is just a commit to `main`; Pages redeploys automatically. If a change does not show on an installed copy, bump `CACHE` in `sw.js` (for example `qr-avios-v2`) so the service worker refreshes.
