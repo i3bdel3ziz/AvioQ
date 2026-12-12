@@ -1,0 +1,22 @@
+{
+  "name": "Doha Bank - QR Privilege Club Calculator",
+  "short_name": "QR Avios",
+  "description": "Avios and Qpoints calculator, benefit tracker and valet parking locations for the Doha Bank Qatar Airways Privilege Club Visa Infinite.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfbfa",
+  "theme_color": "#6b1a3a",
+  "lang": "en",
+  "dir": "auto",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Valet parking", "url": "./index.html#valet", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "My tracker", "url": "./index.html#tracker", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

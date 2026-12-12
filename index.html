@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doha Bank Avios Calculator</title>
+<meta name="claude:search" content="A small five-page tool for the Doha Bank Qatar Airways Privilege Club Visa Infinite credit card. Enter a spend in Qatari riyals to see the Avios and Qpoints earned, track monthly card perks such as cinema tickets, gym sessions, valet parking and car washes, browse the card's travel, lifestyle and shopping benefits, and read the earn rates. Plain, minimal layout in English and Arabic.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151517" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Plan: four short pages behind one tab bar. One sans family, one accent, hairlines, no fills except the result figure. */
+:root{--bg:#fbfbfa;--surface:#ffffff;--ink:#1d1d1f;--muted:#6f6f75;--line:#e7e6e3;--accent:#6b1a3a;--accent-ink:#ffffff;--accent-soft:#f6eef1;--ok:#2f7a5a;
+  --sans:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151517;--surface:#1d1d20;--ink:#ececee;--muted:#9c9ca3;--line:#2c2c31;--accent:#e2a3b8;--accent-ink:#1d0a12;--accent-soft:#2a1d22;--ok:#7cc5a3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151517;--surface:#1d1d20;--ink:#ececee;--muted:#9c9ca3;--line:#2c2c31;--accent:#e2a3b8;--accent-ink:#1d0a12;--accent-soft:#2a1d22;--ok:#7cc5a3;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 32px;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:640px;margin:0 auto}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* header + nav */
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 6px;gap:12px}
+.brand{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.2;color:var(--ink);display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{flex:0 0 auto;color:var(--accent);width:28px;height:28px}
+@media (max-width:420px){.brand{font-size:15px;gap:8px}.brand .logo{width:24px;height:24px}.hidesm{display:none}}
+.lang{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer}
+.lang:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 12px;font-size:14.5px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab{display:inline-flex;align-items:center;gap:7px}
+.ti{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"] .ti{stroke:var(--accent)}
+@media (max-width:600px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:var(--surface);border-bottom:0;border-top:1px solid var(--line);justify-content:space-around;padding:4px max(8px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+  .tab{flex:1 1 0;text-align:center;padding:6px 2px 5px;font-size:11.5px;border-bottom:0;margin:0;border-radius:8px;flex-direction:column;gap:3px}
+  .ti{width:21px;height:21px}
+  .tab[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+}
+.page{display:none}
+.page.on{display:block}
+h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
+.lead{color:var(--muted);font-size:15px;margin-bottom:22px}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><svg class="logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 15.5l7.5-7.5M13.5 8l2.8.4-.4 2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="15" r="1.3" fill="currentColor"/></svg><span><span data-i="brand">Doha Bank - QR Privilege Club</span> <span class="hidesm" data-i="brandTail">Calculator</span></span></div>
+    <button class="lang" id="lang" type="button" aria-label="Switch language">العربية</button>
+  </div>
+  <nav class="nav" aria-label="Pages">
+    <a class="tab" href="#calc" data-page="calc"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg><span data-i="tabCalc">Calculate</span></a>
+    <a class="tab" href="#tracker" data-page="tracker"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span data-i="tabTracker">Tracker</span></a>
+    <a class="tab" href="#benefits" data-page="benefits"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8 6.7 19.6l1-5.8-4.2-4.1 5.9-.9z"/></svg><span data-i="tabBenefits">Benefits</span></a>
+    <a class="tab" href="#valet" data-page="valet"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l1.6-4.5A2 2 0 0 1 7.5 7h9a2 2 0 0 1 1.9 1.5L20 13v5H4z"/><path d="M4 13h16M6 18v2M18 18v2"/><circle cx="8" cy="15.5" r="1"/><circle cx="16" cy="15.5" r="1"/></svg><span data-i="tabValet">Valet</span></a>
+    <a class="tab" href="#rates" data-page="rates"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span data-i="tabRates">Rates</span></a>
+  </nav>
+
+<style>
+/* calculate page */
+.field{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.amount{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);flex:1 1 200px;min-width:0}
+.amount:focus-within{border-color:var(--accent)}
+.amount span{padding:0 12px;font-size:13px;color:var(--muted);border-inline-end:1px solid var(--line);align-self:stretch;display:flex;align-items:center}
+.amount input{flex:1;min-width:0;border:0;background:transparent;font-size:24px;font-weight:600;padding:9px 12px;outline:none;-moz-appearance:textfield}
+.amount input::-webkit-outer-spin-button,.amount input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface)}
+.seg label{position:relative;padding:7px 14px;border-radius:999px;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent)}
+input[type=range]{width:100%;margin:12px 0 2px;accent-color:var(--accent);cursor:pointer}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.swap{background:none;border:0;padding:0;color:var(--accent);font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin-top:8px}
+.result{margin-top:24px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.result .big{font-size:44px;font-weight:600;line-height:1;letter-spacing:-.02em;color:var(--accent)}
+.result .unit{color:var(--muted);font-size:14px;margin-top:4px}
+.result .qp{margin-top:14px;font-size:15px}
+.result .qp b{font-size:20px;font-weight:600}
+.bar{height:3px;background:var(--line);margin:8px 0 6px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.result .tier,.result .worth{font-size:13.5px;color:var(--muted)}
+.result .worth{margin-top:10px}
+.result .bonus{font-size:13.5px;color:var(--ok);margin-top:6px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px;color:var(--muted);vertical-align:middle;margin-inline-start:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:13.5px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toast{font-size:13px;color:var(--ok)}
+.strip{margin-top:18px;font-size:13.5px;color:var(--muted)}
+.strip a{text-decoration:none;font-weight:500}
+details{border-top:1px solid var(--line);margin-top:18px;padding:12px 0 0}
+summary{cursor:pointer;font-weight:500;font-size:14.5px;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted);font-size:18px;line-height:1}
+#moreSum{margin-inline-start:auto;margin-inline-end:10px;font-weight:400}
+details[open] summary::after{content:"–"}
+.in{display:grid;gap:14px;padding-top:14px}
+.l2{display:block;font-size:13px;font-weight:500;margin-bottom:5px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:14px}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.ledger{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center}
+@media (max-width:420px){.line{grid-template-columns:1fr}}
+.line b{display:block;font-size:13.5px;font-weight:500}
+.line small{display:block;font-size:12px;color:var(--muted)}
+.line .amount input{font-size:16px;padding:7px 10px}
+.hint{font-size:12.5px;color:var(--muted)}
+select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+</style>
+<section class="page" id="pg-calc">
+  <h1 data-i="title">How many Avios will I earn?</h1>
+  <p class="lead" data-i="lead">Enter what you spend on the card.</p>
+  <label class="l2" for="spend" id="spendLbl">I spend about</label>
+  <div class="field">
+    <div class="amount"><span id="unitIn">QAR</span><input type="number" id="spend" inputmode="numeric" min="0" step="100" value="12000"></div>
+    <div class="seg" role="radiogroup">
+      <label><input type="radio" name="period" id="p-month" value="month" checked><span data-i="perMonth">per month</span></label>
+      <label><input type="radio" name="period" id="p-year" value="year"><span data-i="perYear">per year</span></label>
+    </div>
+  </div>
+  <input type="range" id="slider" min="500" max="500000" step="500" value="12000" aria-label="Spend slider">
+  <div class="ends"><span id="r-min">QR 500</span><span id="r-max">QR 500,000</span></div>
+  <button class="swap" id="swap" type="button"></button>
+  <p class="hint" id="basisNote" hidden style="margin-top:6px"></p>
+
+  <div class="result" aria-live="polite">
+    <div class="big" id="a-infinite">0</div>
+    <div class="unit" id="u-infinite">Avios a month</div>
+    <div class="qp"><b id="q-infinite">0</b> <span id="ql-infinite">Qpoints a month</span><span class="pill" id="cap-infinite" hidden data-i="capPill">capped at 300 a year</span></div>
+    <div class="bar"><i id="bar-infinite" style="width:0%"></i></div>
+    <div class="tier" id="t-infinite"></div>
+    <div class="worth" id="w-infinite"></div>
+    <div class="bonus" id="b-infinite" hidden></div>
+  </div>
+  <div class="row"><button class="btn" id="copy" type="button" data-i="copy">Copy summary</button><span class="toast" id="toast"></span></div>
+  <p class="strip" id="strip"></p>
+
+  <details id="more">
+    <summary><span data-i="more">Refine</span><span class="muted small" id="moreSum"></span></summary>
+    <div class="in">
+      <div>
+        <label class="check"><input type="checkbox" id="split"> <span data-i="splitCheck">Split my spend: I also shop abroad or book Qatar Airways flights</span></label>
+      </div>
+      <div class="ledger" id="ledger" hidden>
+        <div class="line"><div><b data-i="catDom">Domestic purchases in Qatar</b><small id="s-dom"></small></div><div class="amount"><span data-i="qar">QAR</span><input type="number" id="sp-dom" inputmode="numeric" min="0" step="100" value="8000"></div></div>
+        <div class="line"><div><b data-i="catIntl">International purchases</b><small id="s-intl"></small></div><div class="amount"><span data-i="qar">QAR</span><input type="number" id="sp-intl" inputmode="numeric" min="0" step="100" value="1500"></div></div>
+        <div class="line"><div><b data-i="catEea">Purchases in Europe (EEA / UK)</b><small id="s-eea"></small></div><div class="amount"><span data-i="qar">QAR</span><input type="number" id="sp-eea" inputmode="numeric" min="0" step="100" value="0"></div></div>
+        <div class="line"><div><b data-i="catQr">Qatar Airways flights (website or app)</b><small id="s-qr"></small></div><div class="amount"><span data-i="qar">QAR</span><input type="number" id="sp-qr" inputmode="numeric" min="0" step="100" value="1500"></div></div>
+        <p class="hint" data-i="splitHint">Amounts are per the period chosen above; the small figure is the Avios each line earns.</p>
+      </div>
+      <div><label class="check"><input type="checkbox" id="newcard"> <span data-i="newCard">New card in its first year (adds welcome bonuses)</span></label></div>
+      <div class="two" id="bonus-opts" hidden>
+        <div><label class="l2" for="issued" data-i="issued">Card issued against</label><select id="issued"><option value="salary" data-i="salary">Salary transfer</option><option value="deposit" data-i="deposit">Deposit</option></select></div>
+        <div><label class="l2" for="ff" data-i="ff">First Qatar Airways flight with the card</label><select id="ff"><option value="none" data-i="ffNone">Not yet</option><option value="economy" data-i="ffEco">Economy (3,000 Avios)</option><option value="premium" data-i="ffPrem">Business or First (5,000 Avios)</option></select></div>
+      </div>
+      <div>
+        <label class="l2" for="val" data-i="valLbl">Value of 1,000 Avios (for the “worth about” line)</label>
+        <div class="amount" style="max-width:200px"><span data-i="qar">QAR</span><input type="number" id="val" inputmode="numeric" min="0" step="5" value="40" style="font-size:16px;padding:7px 10px"></div>
+        <p class="hint" data-i="valHint" style="margin-top:5px">Economy awards are usually worth QR 35–55 per 1,000 Avios.</p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<style>
+/* tracker page */
+.sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);margin:0 0 10px}
+.sub b{font-weight:500;color:var(--ink);font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px}
+@media (max-width:360px){.tiles{grid-template-columns:1fr}}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;background:var(--surface);min-width:0}
+.tile .tn{font-size:13.5px;font-weight:500}
+.tile .tc{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.tile .tc b{font-size:22px;font-weight:600}
+.tile .tc b.done{color:var(--muted)}
+.tile .tc span{font-size:12.5px;color:var(--muted)}
+.tile .bar{margin:8px 0 4px}
+.tile .left{font-size:12px;color:var(--muted)}
+.ctr{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.ctr button{border:0;background:transparent;width:34px;height:30px;font-size:17px;font-weight:500;cursor:pointer;line-height:1}
+.ctr button:disabled{color:var(--line);cursor:default}
+.ctr button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.yrows{display:grid;gap:0;border-top:1px solid var(--line)}
+.yrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+@media (max-width:420px){.yrow{grid-template-columns:1fr}}
+.yrow .yn{font-size:14px;font-weight:500}
+.yrow .ys{font-size:12.5px;color:var(--muted)}
+.yrow .bar{margin:6px 0 0;max-width:260px}
+.yrow .amount{flex:0 0 auto}
+.yrow .amount input{font-size:15px;padding:6px 10px;width:96px}
+.yrow .cnt{display:flex;align-items:center;gap:10px}
+.yrow .cnt b{font-size:20px;font-weight:600}
+.gear{margin-top:14px}
+.adj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:480px){.adj{grid-template-columns:1fr 1fr}}
+.adj label{font-size:12px;color:var(--muted);display:grid;gap:4px}
+.adj input{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px 8px;width:100%;font-size:14px}
+.savewhere{font-size:12px;color:var(--muted);margin-top:16px}
+</style>
+<section class="page" id="pg-tracker">
+  <h1 id="trH">My tracker</h1>
+  <p class="lead" id="trLead">Tick off what you use. Monthly allowances reset on the 1st.</p>
+  <div class="sub"><b id="benMonthH"></b><span id="benMonthName"></span></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="sub"><b id="benYearH"></b><span id="benYearName"></span></div>
+  <div class="yrows" id="yrows"></div>
+  <details class="gear">
+    <summary id="adjH"></summary>
+    <div class="in">
+      <div class="adj" id="adj"></div>
+      <div><label class="l2" for="anniv" id="annivLbl"></label><select id="anniv"></select></div>
+      <p class="hint" id="adjHint"></p>
+    </div>
+  </details>
+  <p class="savewhere" id="savewhere"></p>
+  <details class="gear">
+    <summary id="xferH"></summary>
+    <div class="in">
+      <p class="hint" id="xferHint"></p>
+      <div class="row" style="margin-top:0"><button class="btn" id="xferCopy" type="button"></button><span class="toast" id="xferToast"></span></div>
+      <textarea id="xferIn" rows="3" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;font-size:13px;font-family:ui-monospace,monospace"></textarea>
+      <div class="row" style="margin-top:0"><button class="btn" id="xferApply" type="button"></button></div>
+    </div>
+  </details>
+</section>
+
+<style>
+/* benefits page */
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.subtabs label{position:relative;padding:8px 10px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subtabs input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.subtabs label:has(input:checked){color:var(--ink);border-bottom-color:var(--accent)}
+.subtabs label:has(input:focus-visible){outline:2px solid var(--accent)}
+.brow{padding:12px 0;border-bottom:1px solid var(--line)}
+.brow .bn{font-size:14.5px;font-weight:500}
+.brow .bd{font-size:13.5px;color:var(--muted);margin-top:2px}
+details.loc{border-top:0;margin-top:4px;padding:0}
+details.loc summary{font-size:13px;color:var(--accent);justify-content:flex-start;gap:6px;font-weight:400}
+details.loc summary::after{font-size:15px;color:var(--accent)}
+details.loc .in{grid-template-columns:1fr 1fr;gap:10px;padding-top:8px}
+@media (max-width:480px){details.loc .in{grid-template-columns:1fr}}
+details.loc .in>p{grid-column:1/-1}
+details.loc .lh{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:3px}
+details.loc ul{margin:0;padding-inline-start:16px;font-size:13px;line-height:1.45}
+.notes{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0 0}
+.notes b{display:block;font-weight:500;color:var(--ink);margin-bottom:3px}
+.notes ul{margin:0;padding-inline-start:16px}
+.foot{font-size:12.5px;color:var(--muted);margin-top:18px}
+.foot ul{margin:6px 0 0;padding-inline-start:16px}
+.foot li{margin-bottom:2px}
+</style>
+<section class="page" id="pg-benefits">
+  <h1 id="benH">Benefits</h1>
+  <p class="lead" id="benSub"></p>
+  <div class="subtabs" role="tablist" id="benTabs"></div>
+  <div id="blist"></div>
+  <div id="benNotes" hidden></div>
+  <div class="foot"><span id="benChecked"></span><ul id="benLinks"></ul></div>
+</section>
+
+<style>
+/* valet page */
+.vtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.vtop .vleft{font-size:14px}
+.vtop .vleft b{font-size:20px;font-weight:600}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.search{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:6px}
+.search input{flex:1;min-width:0;border:0;background:transparent;padding:9px 12px;font-size:15px;outline:none}
+.search input:focus{box-shadow:none}
+.search:focus-within{border-color:var(--accent)}
+.search button{border:0;background:transparent;color:var(--muted);padding:0 12px;cursor:pointer;font-size:14px}
+.vgroup{margin-top:16px}
+.vgroup h2{margin-bottom:0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.vrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.vrow .vn{flex:1;min-width:0;font-size:14.5px}
+.vrow .vn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.vprov{margin:8px 0 2px}
+.prov{font-size:11px;font-weight:500;letter-spacing:.02em;border-radius:999px;padding:1px 7px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.prov.p0{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.prov.p1{background:var(--line);color:var(--ink);border-color:transparent}
+.vrow .star{border:0;background:transparent;font-size:18px;line-height:1;cursor:pointer;color:var(--line);padding:4px}
+.vrow .star.on{color:var(--accent)}
+.vrow .star:focus-visible,.vrow .map:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.vrow .map{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap;color:var(--ink)}
+.vrow .map::after{content:" \2197";font-size:11px;color:var(--muted)}
+.vempty{font-size:14px;color:var(--muted);padding:16px 0}
+.vnote{font-size:12.5px;color:var(--muted);margin-top:16px}
+</style>
+<section class="page" id="pg-valet">
+  <h1 id="vH">Valet parking</h1>
+  <p class="lead" id="vLead"></p>
+  <div class="vtop">
+    <div class="vleft" id="vLeft"></div>
+    <button class="btn primary" id="vLog" type="button"></button>
+  </div>
+  <div class="search"><input type="search" id="vSearch" autocomplete="off"><button type="button" id="vClear" hidden aria-label="Clear">×</button></div>
+  <div class="seg vprov" role="radiogroup" id="vProv"></div>
+  <div id="vList"></div>
+  <p class="vnote" id="vNote"></p>
+</section>
+
+<style>
+/* rates page */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td.n,th.n{text-align:end}
+td:first-child,th:first-child{width:52%}
+.tscroll{overflow-x:auto;min-width:0;margin-bottom:22px}
+details.qa{margin-top:0;padding:10px 0 0;border-top:1px solid var(--line)}
+details.qa:first-of-type{border-top:0;padding-top:0}
+details.qa summary{font-weight:400;font-size:14.5px}
+details.qa .in{font-size:14px;color:var(--muted);padding:8px 0 10px}
+h2{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}
+.src{font-size:12.5px;color:var(--muted);margin-top:22px}
+</style>
+<section class="page" id="pg-rates">
+  <h1 data-i="ratesH">Rates &amp; rules</h1>
+  <p class="lead" data-i="ratesLead">How the figures are worked out.</p>
+  <div class="tscroll"><table>
+    <thead><tr><th data-i="thCat">Per 1 Avios</th><th class="n" data-i="thCard">Visa Infinite</th></tr></thead>
+    <tbody>
+      <tr><td data-i="catDom">Domestic purchases in Qatar</td><td class="n">QR 4</td></tr>
+      <tr><td data-i="catIntl">International purchases</td><td class="n">QR 3</td></tr>
+      <tr><td data-i="catEea">Purchases in Europe (EEA / UK)</td><td class="n">QR 6</td></tr>
+      <tr><td data-i="catQr">Qatar Airways flights (website or app)</td><td class="n">QR 1.50</td></tr>
+      <tr><td data-i="rowQp">Qpoints</td><td class="n" data-i="qpRule">1 per 420 Avios, max 300 a year</td></tr>
+      <tr><td data-i="rowFee">Annual fee</td><td class="n" data-i="dbFee">QR 800, free above QR 120,000 a year</td></tr>
+    </tbody>
+  </table></div>
+  <h2 data-i="qH">Good to know</h2>
+  <details class="qa"><summary data-i="q2">Why do Qpoints stop at 300?</summary><div class="in" data-i="a2">Doha Bank caps card-earned Qpoints at 300 a year from card issuance. 300 is exactly the Gold threshold, so card spend alone can reach Gold but not pass it. Qpoints are credited monthly and rounded up, so 2,000 Avios in a month gives 5.</div></details>
+  <details class="qa"><summary data-i="q3">What doesn't earn Avios?</summary><div class="in" data-i="a3">Bill payments, remittances and transfers made through the Doha Bank app. Bonus Avios never count towards Qpoints.</div></details>
+  <details class="qa"><summary data-i="q4">How do I get the double rate on flights?</summary><div class="in" data-i="a4">Book on qatarairways.com or the app, be the first passenger on the booking, pay with the physical card or card number (not Apple Pay or Google Pay), and complete the flight. QR 14,000 of such flights in the first year also fast-tracks you to Gold.</div></details>
+  <details class="qa"><summary data-i="q5">Are these numbers exact?</summary><div class="in" data-i="a5">They follow the published rules: Avios rounded down, Qpoints rounded up. The bank may round per transaction, so your statement can differ by a few Avios. Rates can change without notice.</div></details>
+  <p class="src"><span data-i="srcTxt">Rates as published by</span> <a href="https://www.dohabank.com.qa/personal/cards/credit-card-products/qatar-airways-privilege-club-credit-card-by-doha-bank/">Doha Bank</a> <span data-i="and">and</span> <a href="https://www.qatarairways.com/en-qa/Privilege-Club/our-partners/doha-bank-credit-cards.html">Qatar Airways</a>, <span data-i="checked">checked October 2026.</span></p>
+</section>
+</div>
+
+<script>
+(function(){
+  const CARD = { rate:{dom:4,intl:3,eea:6,qr:1.5},
+    bonus:{ salary:{signup:40000,spend:[{need:50000,months:3,avios:40000}]},
+            deposit:{signup:20000,spend:[{need:50000,months:3,avios:40000},{need:120000,months:12,avios:20000}]} } };
+  const CATS = ["dom","intl","eea","qr"];
+  const AVIOS_PER_QP = 420, QP_CAP = 300, SILVER = 150, GOLD = 300;
+  const PAGES = ["calc","tracker","benefits","valet","rates"];
+
+  const I18N = {
+    en:{
+      brand:"Doha Bank - QR Privilege Club", brandTail:"Calculator",
+      tabCalc:"Calculate", tabTracker:"Tracker", tabBenefits:"Benefits", tabValet:"Valet", tabRates:"Rates",
+      title:"How many Avios will I earn?", lead:"Enter what you spend on the card.",
+      spendLbl:"I spend about", wantLbl:"I earned about", qar:"QAR", aviosUnit:"Avios", perMonth:"per month", perYear:"per year",
+      swapToAvios:"Start from Avios instead", swapToQar:"Start from spend instead",
+      spendMo:"QAR spent a month", spendYr:"QAR spent a year",
+      basisNote:"Assumes everyday purchases in Qatar. If some of it was abroad or on Qatar Airways flights, you spent less than this.",
+      aviosYr:"Avios a year", aviosMo:"Avios a month", qpYr:"Qpoints a year", qpMo:"Qpoints a month", capPill:"capped at 300 a year",
+      copy:"Copy summary", copied:"Copied", copyFail:"Select and copy the text below",
+      more:"Refine", splitCheck:"Split my spend: I also shop abroad or book Qatar Airways flights",
+      catDom:"Domestic purchases in Qatar", catIntl:"International purchases", catEea:"Purchases in Europe (EEA / UK)", catQr:"Qatar Airways flights (website or app)",
+      splitHint:"Amounts are per the period chosen above; the small figure is the Avios each line earns.",
+      newCard:"New card in its first year (adds welcome bonuses)",
+      issued:"Card issued against", salary:"Salary transfer", deposit:"Deposit",
+      ff:"First Qatar Airways flight with the card", ffNone:"Not yet", ffEco:"Economy (3,000 Avios)", ffPrem:"Business or First (5,000 Avios)",
+      valLbl:"Value of 1,000 Avios (for the “worth about” line)", valHint:"Economy awards are usually worth QR 35–55 per 1,000 Avios.",
+      ratesH:"Rates & rules", ratesLead:"How the figures are worked out.", thCat:"Per 1 Avios", thCard:"Visa Infinite", rowQp:"Qpoints", qpRule:"1 per 420 Avios, max 300 a year",
+      rowFee:"Annual fee", dbFee:"QR 800, free above QR 120,000 a year",
+      qH:"Good to know",
+      q2:"Why do Qpoints stop at 300?", a2:"Doha Bank caps card-earned Qpoints at 300 a year from card issuance. 300 is exactly the Gold threshold, so card spend alone can reach Gold but not pass it. Qpoints are credited monthly and rounded up, so 2,000 Avios in a month gives 5.",
+      q3:"What doesn't earn Avios?", a3:"Bill payments, remittances and transfers made through the Doha Bank app. Bonus Avios never count towards Qpoints.",
+      q4:"How do I get the double rate on flights?", a4:"Book on qatarairways.com or the app, be the first passenger on the booking, pay with the physical card or card number (not Apple Pay or Google Pay), and complete the flight. QR 14,000 of such flights in the first year also fast-tracks you to Gold.",
+      q5:"Are these numbers exact?", a5:"They follow the published rules: Avios rounded down, Qpoints rounded up. The bank may round per transaction, so your statement can differ by a few Avios. Rates can change without notice.",
+      srcTxt:"Rates as published by", and:"and", checked:"checked October 2026.",
+      toSilver:n=>`${n} more to Silver (150)`, toGold:n=>`Silver reached · ${n} more to Gold (300)`, gold:"Gold reached from card spend alone",
+      worth:v=>`Worth about QR ${v} in flights a year`, worthMo:v=>`Worth about QR ${v} in flights a month`,
+      bonus:n=>`+ ${n} bonus Avios in year one`, bonusMiss:(n,need,m)=>`spend QR ${need} in ${m} months for ${n} more`,
+      sum:(amt,per,a1,q1)=>`Spending QR ${amt} ${per} on the Doha Bank Qatar Airways Visa Infinite earns ${a1} Avios and ${q1} Qpoints ${per}.`,
+      sumA:(av,per,s1,q1)=>`Earning ${av} Avios ${per} on the Doha Bank Qatar Airways Visa Infinite means spending about QR ${s1} ${per} (${q1} Qpoints ${per}).`,
+      sumSplit:"split spend", sumBonus:"first-year bonus", sumVal:v=>`QR ${v} / 1,000 Avios`,
+      strip:(parts)=>`This month: ${parts} left`, stripLink:"Open tracker", stripAll:"all monthly allowances used",
+      pm:"per month", py:"per year", lang:"العربية", dir:"ltr"
+    },
+    ar:{
+      brand:"بنك الدوحة - نادي الامتياز QR", brandTail:"الحاسبة",
+      tabCalc:"الحاسبة", tabTracker:"السجل", tabBenefits:"المزايا", tabValet:"صف السيارات", tabRates:"المعدلات",
+      title:"كم أفيوس سأكسب؟", lead:"أدخل ما تنفقه على البطاقة.",
+      spendLbl:"أنفق تقريباً", wantLbl:"كسبت تقريباً", qar:"ر.ق", aviosUnit:"أفيوس", perMonth:"شهرياً", perYear:"سنوياً",
+      swapToAvios:"ابدأ من الأفيوس بدلاً من ذلك", swapToQar:"ابدأ من الإنفاق بدلاً من ذلك",
+      spendMo:"ر.ق أنفقتها شهرياً", spendYr:"ر.ق أنفقتها سنوياً",
+      basisNote:"يفترض مشتريات يومية داخل قطر. إن كان بعضها خارج قطر أو على رحلات القطرية فقد أنفقت أقل من هذا.",
+      aviosYr:"أفيوس في السنة", aviosMo:"أفيوس في الشهر", qpYr:"نقاط Qpoints في السنة", qpMo:"نقاط Qpoints في الشهر", capPill:"الحد الأقصى 300 سنوياً",
+      copy:"نسخ الملخص", copied:"تم النسخ", copyFail:"حدد النص أدناه وانسخه",
+      more:"خيارات دقيقة", splitCheck:"قسّم إنفاقي: أتسوق أيضاً خارج قطر أو أحجز رحلات القطرية",
+      catDom:"مشتريات داخل قطر", catIntl:"مشتريات دولية", catEea:"مشتريات في أوروبا (EEA / بريطانيا)", catQr:"رحلات القطرية (الموقع أو التطبيق)",
+      splitHint:"المبالغ حسب الفترة المختارة أعلاه؛ الرقم الصغير هو أفيوس كل سطر.",
+      newCard:"بطاقة جديدة في سنتها الأولى (تضيف مكافآت الترحيب)",
+      issued:"البطاقة صادرة مقابل", salary:"تحويل راتب", deposit:"وديعة",
+      ff:"أول رحلة مع القطرية بالبطاقة", ffNone:"لم تتم بعد", ffEco:"الدرجة السياحية (3,000 أفيوس)", ffPrem:"رجال الأعمال أو الأولى (5,000 أفيوس)",
+      valLbl:"قيمة 1,000 أفيوس (لسطر «تساوي تقريباً»)", valHint:"تذاكر الدرجة السياحية تساوي عادةً 35–55 ر.ق لكل 1,000 أفيوس.",
+      ratesH:"المعدلات والقواعد", ratesLead:"كيف تُحسب الأرقام.", thCat:"لكل 1 أفيوس", thCard:"فيزا إنفينيت", rowQp:"نقاط Qpoints", qpRule:"1 لكل 420 أفيوس، بحد أقصى 300 سنوياً",
+      rowFee:"الرسوم السنوية", dbFee:"800 ر.ق، مجاناً فوق 120,000 ر.ق سنوياً",
+      qH:"معلومات مفيدة",
+      q2:"لماذا تتوقف نقاط Qpoints عند 300؟", a2:"يحدد بنك الدوحة نقاط Qpoints المكتسبة من البطاقة بـ 300 سنوياً من تاريخ الإصدار. و300 هي عتبة الفئة الذهبية بالضبط، لذا يمكن للإنفاق وحده الوصول إلى الذهبية دون تجاوزها. تُضاف النقاط شهرياً وتُقرّب للأعلى، فـ 2,000 أفيوس في شهر تعطي 5 نقاط.",
+      q3:"ما الذي لا يكسب أفيوس؟", a3:"دفع الفواتير والتحويلات عبر تطبيق بنك الدوحة. الأفيوس الإضافية (المكافآت) لا تُحتسب أبداً ضمن نقاط Qpoints.",
+      q4:"كيف أحصل على المعدل المضاعف على الرحلات؟", a4:"احجز عبر qatarairways.com أو التطبيق، وكن أول مسافر في الحجز، وادفع بالبطاقة الفعلية أو رقمها (وليس Apple Pay أو Google Pay)، وأكمل الرحلة. إنفاق 14,000 ر.ق على هذه الرحلات في السنة الأولى يرفعك مباشرة إلى الفئة الذهبية.",
+      q5:"هل هذه الأرقام دقيقة؟", a5:"تتبع القواعد المنشورة: الأفيوس تُقرّب للأسفل ونقاط Qpoints للأعلى. قد يقرّب البنك لكل عملية، فقد يختلف كشفك ببضع أفيوس. المعدلات قابلة للتغيير دون إشعار.",
+      srcTxt:"المعدلات كما نشرها", and:"و", checked:"تم التحقق في أكتوبر 2026.",
+      toSilver:n=>`${n} نقطة أخرى للفضية (150)`, toGold:n=>`وصلت الفضية · ${n} نقطة أخرى للذهبية (300)`, gold:"وصلت الذهبية من إنفاق البطاقة وحده",
+      worth:v=>`تساوي تقريباً ${v} ر.ق من الرحلات سنوياً`, worthMo:v=>`تساوي تقريباً ${v} ر.ق من الرحلات شهرياً`,
+      bonus:n=>`+ ${n} أفيوس مكافأة في السنة الأولى`, bonusMiss:(n,need,m)=>`أنفق ${need} ر.ق خلال ${m} أشهر لتحصل على ${n} إضافية`,
+      sum:(amt,per,a1,q1)=>`بإنفاق ${amt} ر.ق ${per} على بطاقة الخطوط القطرية فيزا إنفينيت من بنك الدوحة تكسب ${a1} أفيوس و${q1} نقطة Qpoints ${per}.`,
+      sumA:(av,per,s1,q1)=>`كسب ${av} أفيوس ${per} على بطاقة الخطوط القطرية فيزا إنفينيت من بنك الدوحة يعني إنفاق نحو ${s1} ر.ق ${per} (${q1} نقطة Qpoints ${per}).`,
+      sumSplit:"إنفاق مقسّم", sumBonus:"مكافأة السنة الأولى", sumVal:v=>`${v} ر.ق / 1,000 أفيوس`,
+      strip:(parts)=>`هذا الشهر: متبقٍ ${parts}`, stripLink:"افتح السجل", stripAll:"استُخدمت كل المخصصات الشهرية",
+      pm:"شهرياً", py:"سنوياً", lang:"English", dir:"rtl"
+    }
+  };
+  let lang = "en";
+  try { lang = localStorage.getItem("avios-lang") === "ar" ? "ar" : "en"; } catch(e){}
+  const T = () => I18N[lang];
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString("en-US");
+  const num = id => Math.max(0, parseFloat($(id).value) || 0);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  /* ---- routing ---- */
+  let page = "calc";
+  function showPage(p){
+    if (!PAGES.includes(p)) p = "calc";
+    page = p;
+    PAGES.forEach(k => $("pg-"+k).classList.toggle("on", k === p));
+    document.querySelectorAll(".tab").forEach(a => { if (a.dataset.page === p) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    try { localStorage.setItem("avios-page", p); } catch(e){}
+    window.scrollTo(0,0);
+  }
+  function route(){
+    const h = (location.hash || "").replace("#","");
+    if (PAGES.includes(h)) showPage(h);
+    else { let p = "calc"; try { p = localStorage.getItem("avios-page") || "calc"; } catch(e){} showPage(p); }
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---- language ---- */
+  let aviosMode = false;
+  function applyLang(){
+    const t = T();
+    document.documentElement.setAttribute("dir", t.dir);
+    document.documentElement.setAttribute("lang", lang);
+    document.querySelectorAll("[data-i]").forEach(el => { const v = t[el.dataset.i]; if (typeof v === "string") el.textContent = v; });
+    $("lang").textContent = t.lang;
+    document.title = lang === "ar" ? "حاسبة أفيوس" : "Doha Bank Avios Calculator";
+  }
+
+  /* ---- calculator ---- */
+  const monthly = () => $("p-month").checked;
+  function syncSlider(){
+    const m = monthly(), s = $("slider");
+    s.min = m ? 500 : 6000; s.max = m ? (aviosMode ? 200000 : 500000) : (aviosMode ? 2000000 : 1000000); s.step = m ? 500 : 5000;
+    $("r-min").textContent = (aviosMode ? "" : "QR ") + fmt(s.min); $("r-max").textContent = (aviosMode ? "" : "QR ") + fmt(s.max);
+    s.value = Math.min(s.max, Math.max(s.min, num("spend")));
+  }
+  function calc(){
+    const t = T();
+    const m = monthly(), mult = m ? 12 : 1;
+    const split = !aviosMode && $("split").checked;
+    const spend = {dom:0,intl:0,eea:0,qr:0};
+    const target = aviosMode ? num("spend") : 0;
+    if (split) CATS.forEach(k => spend[k] = num("sp-"+k)); else if (!aviosMode) spend.dom = num("spend");
+    $("spendLbl").textContent = aviosMode ? t.wantLbl : t.spendLbl;
+    $("unitIn").textContent = aviosMode ? t.aviosUnit : t.qar;
+    $("swap").textContent = aviosMode ? t.swapToQar : t.swapToAvios;
+    $("basisNote").hidden = !aviosMode; $("basisNote").textContent = t.basisNote;
+    $("split").disabled = aviosMode;
+    const total = CATS.reduce((a,k)=>a+spend[k],0);
+    if (split) $("spend").value = Math.round(total);
+    const valPer1000 = num("val");
+
+    const per = {}; let aP = 0, needP = 0;
+    if (aviosMode){ CATS.forEach(k => per[k] = 0); per.dom = target; aP = target; needP = target * CARD.rate.dom; }
+    else CATS.forEach(k => { per[k] = Math.floor(spend[k] / CARD.rate[k]); aP += per[k]; });
+    const cardSpend = aviosMode ? needP : total;
+    const aY = aP * mult;
+    const raw = m ? Math.ceil(aP/AVIOS_PER_QP)*12 : Math.ceil(aY/AVIOS_PER_QP);
+    const qp = Math.min(QP_CAP, raw), capped = raw > QP_CAP;
+    const qpMo = capped ? QP_CAP/12 : Math.ceil(aP/AVIOS_PER_QP);
+    const shown = m ? aP : aY;
+
+    if (aviosMode){ $("a-infinite").textContent = fmt(needP); $("u-infinite").textContent = m ? t.spendMo : t.spendYr; }
+    else { $("a-infinite").textContent = fmt(shown); $("u-infinite").textContent = m ? t.aviosMo : t.aviosYr; }
+    $("w-infinite").textContent = (m ? t.worthMo : t.worth)(fmt(shown * valPer1000 / 1000));
+    $("q-infinite").textContent = fmt(m ? qpMo : qp);
+    $("ql-infinite").textContent = m ? t.qpMo : t.qpYr;
+    $("cap-infinite").hidden = !capped;
+    $("bar-infinite").style.width = Math.min(100, qp/GOLD*100) + "%";
+    const tier = qp >= GOLD ? t.gold : qp >= SILVER ? t.toGold(GOLD-qp) : t.toSilver(SILVER-qp);
+    $("t-infinite").textContent = (m ? fmt(qp) + " " + t.qpYr + " · " : "") + tier;
+
+    const bl = $("b-infinite");
+    if ($("newcard").checked){
+      const b = CARD.bonus[$("issued").value];
+      let bonus = b.signup, miss = "";
+      const perMonth = m ? cardSpend : cardSpend/12;
+      for (const s of b.spend){ if (perMonth*s.months >= s.need) bonus += s.avios; else if (!miss) miss = t.bonusMiss(fmt(s.avios), fmt(s.need), s.months); }
+      const ff = $("ff").value; if (ff==="economy") bonus += 3000; if (ff==="premium") bonus += 5000;
+      bl.textContent = t.bonus(fmt(bonus)) + (miss ? " · " + miss : ""); bl.hidden = false;
+    } else bl.hidden = true;
+
+    CATS.forEach(k => $("s-"+k).textContent = fmt(per[k]));
+    $("bonus-opts").hidden = !$("newcard").checked;
+    $("ledger").hidden = !split;
+    { const on = []; if (split) on.push(t.sumSplit); if ($("newcard").checked) on.push(t.sumBonus); if (valPer1000 !== 40) on.push(t.sumVal(valPer1000)); $("moreSum").textContent = on.join(" · "); }
+    $("spend").disabled = split; $("slider").disabled = split;
+    window.__summary = aviosMode
+      ? t.sumA(fmt(target), m ? t.pm : t.py, fmt(needP), fmt(m ? qpMo : qp))
+      : t.sum(fmt(total), m ? t.pm : t.py, fmt(shown), fmt(m ? qpMo : qp));
+  }
+
+  $("slider").addEventListener("input", () => { $("spend").value = $("slider").value; calc(); });
+  $("spend").addEventListener("input", () => { syncSlider(); calc(); });
+  document.querySelectorAll('input[name="period"]').forEach(r => r.addEventListener("change", () => {
+    const m = monthly(), v = num("spend");
+    if (!$("split").checked || aviosMode) $("spend").value = Math.round(m ? v/12 : v*12);
+    else CATS.forEach(k => $("sp-"+k).value = Math.round(m ? num("sp-"+k)/12 : num("sp-"+k)*12));
+    syncSlider(); calc();
+  }));
+  $("swap").addEventListener("click", () => {
+    const v = num("spend"); aviosMode = !aviosMode;
+    if (aviosMode) $("split").checked = false;
+    $("spend").value = Math.round(aviosMode ? v / CARD.rate.dom : v * CARD.rate.dom);
+    syncSlider(); calc();
+  });
+  ["split","newcard","issued","ff","val", ...CATS.map(k=>"sp-"+k)].forEach(id => $(id).addEventListener("input", () => {
+    if (id === "split" && $("split").checked && !$("ledger").dataset.seeded){ $("sp-dom").value = num("spend"); $("ledger").dataset.seeded = "1"; }
+    calc();
+  }));
+  $("copy").addEventListener("click", () => {
+    const text = window.__summary || "";
+    const done = () => { $("toast").textContent = T().copied; setTimeout(()=>$("toast").textContent="", 2000); };
+    const fail = () => { $("toast").textContent = T().copyFail + ": " + text; };
+    try { navigator.clipboard.writeText(text).then(done, fail); } catch(e){ fail(); }
+  });
+  $("lang").addEventListener("click", () => {
+    lang = lang === "en" ? "ar" : "en";
+    try { localStorage.setItem("avios-lang", lang); } catch(e){}
+    applyLang(); calc(); renderBen();
+  });
+
+  /* ---- tracker & benefits ---- */
+  const BT = {
+    en:{ trH:"My tracker", trLead:"Tick off what you use. Monthly allowances reset on the 1st.",
+      benH:"Benefits", sub:"What the Qatar Airways Privilege Club Visa Infinite by Doha Bank includes.",
+      month:"This month", year:"This card year", from:"from", daysLeft:n=>n===0?"last day":n===1?"1 day left":`${n} days left`, left:n=>`${n} left`, allUsed:"all used",
+      adj:"Allowances and card year", anniv:"Month your card year starts", adjHint:"Monthly allowances for this card: 4 cinema tickets, 5 gym sessions, 5 valet uses and 1 car wash. Change them only if the bank tells you otherwise.",
+      cinema:"Cinema tickets", gym:"Gym sessions", valet:"Valet parking", wash:"Car wash",
+      lounge:"Airport lounge visits", loungeS:"Unlimited with Visa LoungeKey; counted for your own reference.",
+      fee:"Spend towards fee waiver", feeS:n=>`QR 120,000 waives the QR 800 fee · ${n}`,
+      flights:"Qatar Airways flights (first year)", flightsS:n=>`QR 14,000 booked direct fast-tracks you to Gold · ${n}`,
+      qp:"Qpoints earned from the card", qpS:n=>`Capped at 300 a year · ${n}`,
+      short:n=>`QR ${n} to go`, reached:"reached", qpLeft:n=>`${n} to go`,
+      tabs:{travel:"Travel", life:"Lifestyle", shop:"Shopping"},
+      xferH:"Move my data to another device", xferHint:"Copy your tracker as text, paste it on the other device, and press Apply. Replaces what that device holds.", xferCopy:"Copy tracker data", xferApply:"Apply pasted data", xferBad:"That text is not tracker data.", xferOk:"Applied",
+      copied:"Copied", acct:"Saved to your account; follows you across devices.", local:"Saved in this browser only. Sign in to keep it across devices.", ro:"You can view but not save on this account.",
+      checked:d=>`Details last checked against Doha Bank's pages on ${d}.`, checkedStatic:"Details as published by Doha Bank, October 2026. Official pages:",
+      links:{features:"All card benefits", cinema:"Free cinema tickets", gym:"Gym access (OX G8TS)", valet:"Valet parking locations and car wash", rates:"Earn rates, fees and welcome bonus", qa:"Privilege Club partner page"},
+      notesH:"Notes from the last check", changesH:"Recent changes", locH:"See all eligible locations", locNote:d=>`As published by Doha Bank, checked ${d}. Locations can change.`, locStatic:"As published by Doha Bank, October 2026. Locations can change.",
+      vH:"Valet parking", vLead:"Every eligible location, with the valet company that runs it. Tap Map to open it in Google Maps.", vLeft:(n,c)=>`<b>${n}</b> of ${c} valet uses left this month`, vLog:"Log a valet use", vLogged:"Logged", vFull:"All used this month",
+      vSearch:"Search a mall, tower or area", vFav:"Favourites", vAll:"All", vAllLoc:"All locations", vNone:"No location matches that.", vMap:"Map", vStar:"Add to favourites", vUnstar:"Remove from favourites",
+      vNote:"Show the card to the attendant after parking; QR 1 is charged per use and a sixth use in a month costs QR 60. Map links search Google Maps by name, so check the pin before you drive."
+    },
+    ar:{ trH:"سجلّي", trLead:"سجّل ما تستخدمه. المخصصات الشهرية تتجدد في اليوم الأول من الشهر.",
+      benH:"المزايا", sub:"ما تشمله بطاقة نادي الامتياز فيزا إنفينيت من بنك الدوحة.",
+      month:"هذا الشهر", year:"سنة البطاقة الحالية", from:"من", daysLeft:n=>n===0?"آخر يوم":n===1?"يوم واحد متبقٍ":`${n} أيام متبقية`, left:n=>`متبقٍ ${n}`, allUsed:"استُخدم الكل",
+      adj:"المخصصات وسنة البطاقة", anniv:"الشهر الذي تبدأ فيه سنة بطاقتك", adjHint:"المخصصات الشهرية لهذه البطاقة: 4 تذاكر سينما، 5 حصص رياضية، 5 استخدامات لصف السيارات وغسلة سيارة واحدة. عدّلها فقط إذا أبلغك البنك بغير ذلك.",
+      cinema:"تذاكر السينما", gym:"حصص النادي الرياضي", valet:"صف السيارات", wash:"غسيل السيارة",
+      lounge:"زيارات صالات المطار", loungeS:"غير محدودة مع Visa LoungeKey؛ تُحسب للمرجعية فقط.",
+      fee:"الإنفاق نحو إعفاء الرسوم", feeS:n=>`120,000 ر.ق تُعفيك من رسوم 800 ر.ق · ${n}`,
+      flights:"رحلات القطرية (السنة الأولى)", flightsS:n=>`14,000 ر.ق محجوزة مباشرة ترفعك إلى الذهبية · ${n}`,
+      qp:"نقاط Qpoints المكتسبة من البطاقة", qpS:n=>`بحد أقصى 300 سنوياً · ${n}`,
+      short:n=>`متبقٍ ${n} ر.ق`, reached:"تحقق", qpLeft:n=>`متبقٍ ${n}`,
+      tabs:{travel:"السفر", life:"نمط الحياة", shop:"التسوق"},
+      xferH:"نقل بياناتي إلى جهاز آخر", xferHint:"انسخ سجلك كنص، والصقه على الجهاز الآخر، ثم اضغط «تطبيق». يستبدل ما يحتفظ به ذلك الجهاز.", xferCopy:"نسخ بيانات السجل", xferApply:"تطبيق البيانات الملصقة", xferBad:"هذا النص ليس بيانات سجل.", xferOk:"تم التطبيق",
+      copied:"تم النسخ", acct:"محفوظ في حسابك ويتبعك عبر الأجهزة.", local:"محفوظ في هذا المتصفح فقط. سجّل الدخول لحفظه عبر الأجهزة.", ro:"يمكنك العرض دون الحفظ على هذا الحساب.",
+      checked:d=>`آخر مطابقة للتفاصيل مع صفحات بنك الدوحة في ${d}.`, checkedStatic:"التفاصيل كما نشرها بنك الدوحة، أكتوبر 2026. الصفحات الرسمية:",
+      links:{features:"جميع مزايا البطاقة", cinema:"تذاكر السينما المجانية", gym:"دخول النوادي الرياضية (OX G8TS)", valet:"مواقع صف السيارات وغسيل السيارة", rates:"معدلات الكسب والرسوم ومكافأة الترحيب", qa:"صفحة الشريك في نادي الامتياز"},
+      notesH:"ملاحظات من آخر فحص", changesH:"آخر التغييرات", locH:"عرض كل المواقع المؤهلة", locNote:d=>`كما نشرها بنك الدوحة، تم التحقق في ${d}. قد تتغير المواقع.`, locStatic:"كما نشرها بنك الدوحة، أكتوبر 2026. قد تتغير المواقع.",
+      vH:"صف السيارات", vLead:"كل المواقع المؤهلة مع شركة صف السيارات التي تخدم كلاً منها. اضغط «الخريطة» لفتحه في خرائط جوجل.", vLeft:(n,c)=>`<b>${n}</b> من ${c} استخدامات متبقية هذا الشهر`, vLog:"سجّل استخداماً", vLogged:"تم التسجيل", vFull:"استُخدم الكل هذا الشهر",
+      vSearch:"ابحث عن مول أو برج أو منطقة", vFav:"المفضلة", vAll:"الكل", vAllLoc:"كل المواقع", vNone:"لا يوجد موقع مطابق.", vMap:"الخريطة", vStar:"أضف إلى المفضلة", vUnstar:"أزل من المفضلة",
+      vNote:"أبرز البطاقة للموظف بعد الصف؛ يُخصم 1 ر.ق لكل استخدام، والاستخدام السادس في الشهر بـ 60 ر.ق. روابط الخريطة تبحث في خرائط جوجل بالاسم، فتحقق من الموقع قبل الانطلاق."
+    }
+  };
+  let BEN = [
+    {g:"travel", n:{en:"Airport lounge access",ar:"دخول صالات المطار"}, d:{en:"Unlimited visits to about 1,000 lounges worldwide with Visa LoungeKey.",ar:"زيارات غير محدودة لنحو 1,000 صالة حول العالم عبر Visa LoungeKey."}},
+    {g:"travel", n:{en:"Visa Luxury Hotel Collection",ar:"مجموعة فنادق فيزا الفاخرة"}, d:{en:"900+ hotels: best-rate guarantee, room upgrade on arrival, breakfast, Wi-Fi, US$25 food credit and 3pm late checkout. Book at visaluxuryhotels.com.",ar:"أكثر من 900 فندق: ضمان أفضل سعر، ترقية الغرفة عند الوصول، إفطار، واي فاي، رصيد طعام 25 دولاراً وتسجيل خروج متأخر حتى 3 عصراً. احجز عبر visaluxuryhotels.com."}},
+    {g:"travel", n:{en:"YQ Meet & Assist",ar:"خدمة الاستقبال والمساعدة YQ"}, d:{en:"Up to 25% off airport meet-and-assist, limo transfers and porters at 450+ destinations. Book 72 hours ahead at cemea.yqnowgroup.com.",ar:"خصم حتى 25% على الاستقبال في المطار والليموزين والحمّالين في أكثر من 450 وجهة. احجز قبل 72 ساعة عبر cemea.yqnowgroup.com."}},
+    {g:"travel", n:{en:"Multi-trip travel insurance",ar:"تأمين سفر متعدد الرحلات"}, d:{en:"Covers you, your spouse and up to 5 children on trips up to 90 days. Emergency medical US$2.5m, trip cancellation US$7,500, baggage delay US$500. Claims at cardholderbenefitsonline.com.",ar:"يغطيك أنت وزوجك وحتى 5 أطفال في رحلات حتى 90 يوماً. طوارئ طبية 2.5 مليون دولار، إلغاء الرحلة 7,500 دولار، تأخر الأمتعة 500 دولار. المطالبات عبر cardholderbenefitsonline.com."}},
+    {g:"travel", n:{en:"Rental car collision damage waiver",ar:"إعفاء أضرار السيارات المستأجرة"}, d:{en:"Up to US$50,000 a year and 31 days per rental, when the rental is paid with the card.",ar:"حتى 50,000 دولار سنوياً و31 يوماً لكل استئجار، عند الدفع بالبطاقة."}},
+    {g:"travel", n:{en:"10% off Rentalcars.com",ar:"خصم 10% من Rentalcars.com"}, d:{en:"Through the Visa affiliate link, valid until 15 June 2027.",ar:"عبر رابط فيزا، ساري حتى 15 يونيو 2027."}},
+    {g:"travel", n:{en:"Visa Infinite Concierge",ar:"كونسيرج فيزا إنفينيت"}, d:{en:"24/7 help with travel, dining, shopping and lifestyle bookings. visaconciergecemea.com or WhatsApp +44 7874 023129 (English) / +44 7520 631645 (Arabic).",ar:"مساعدة على مدار الساعة في السفر والمطاعم والتسوق والحجوزات. visaconciergecemea.com أو واتساب ‎+44 7520 631645 (عربي)."}},
+    {g:"travel", n:{en:"Medical & travel assistance",ar:"المساعدة الطبية وأثناء السفر"}, d:{en:"Phone medical advice, provider referrals and evacuation support: +44 (0) 208 762 8373.",ar:"استشارة طبية هاتفية وإحالات وإخلاء طبي: ‎+44 (0) 208 762 8373."}},
+    {g:"life", n:{en:"Free cinema tickets (VOX & Novo)",ar:"تذاكر سينما مجانية (VOX وNovo)"}, d:{en:"Buy 1 get 1 free, up to 4 free tickets a calendar month. Online booking only; not valid for premieres or private screenings.",ar:"اشترِ تذكرة واحصل على الأخرى مجاناً، حتى 4 تذاكر مجانية في الشهر. الحجز عبر الإنترنت فقط؛ لا يسري على العروض الأولى أو الخاصة."}},
+    {g:"life", n:{en:"Gym access (OX G8TS)",ar:"دخول النوادي الرياضية (OX G8TS)"}, d:{en:"5 sessions a month at partner gyms and studios. Register the card in the G8TS app (QR 1 test charge).",ar:"5 حصص شهرياً في النوادي والاستوديوهات الشريكة. سجّل البطاقة في تطبيق G8TS (رسم تحقق 1 ر.ق)."}},
+    {g:"life", n:{en:"VIP valet parking",ar:"صف السيارات VIP"}, d:{en:"5 uses a month with Mr Valet and Wait Valet at the locations below. Show the card after parking; QR 1 is charged per use, extra uses QR 60.",ar:"5 استخدامات شهرياً مع Mr Valet وWait Valet في المواقع أدناه. أبرز البطاقة بعد الصف؛ يُخصم 1 ر.ق لكل استخدام، والزيادة 60 ر.ق."},
+      loc:[
+        {h:{en:"Mr Valet",ar:"Mr Valet"}, items:["Porto Arabia, The Pearl (Parcels 1–18)","Medina Central, The Pearl","Novo Cinemas, The Pearl","Gewan Island","Al Maha Island","Mall of Qatar","Villaggio Mall","Tawar Mall","J22 Mall (Century Marina Hotel, Lusail)","Twin Towers Lusail","Manaret Lusail Tower","West Walk","Cielo Complex","Doha Quest (Doha Oasis)","Al Shoumoukh Towers","Wyndham West Bay","Ooredoo Old Airport"]},
+        {h:{en:"Wait Valet",ar:"Wait Valet"}, items:["Place Vendôme Mall (Gates 1–9)","Katara Cultural Village (Katara Cinema, Galeries Lafayette, Katara Mosque, Beach 2, Bayt El Talleh, Sukar Pasha, Novikov, Boutique Cartier)","Qatar Foundation Headquarters","Qatar National Library","Qatar Foundation Student Centre","Georgetown University (Education City)","Supreme Judicial Council Family Court","Ezdan Mall, Al Wakra","Hilton Salwa Beach Resort","West Bay Beach","Doha Beach Club (B12)","Abraj Bay 1–4, The Pearl","Viva Bahriya 7, The Pearl","Marina Twin Tower (Lusail)","Barwa Tower 1","Al Asmakh Tower, West Bay","The OQ Hotel","The Muse Hotel","Glen House","Beef Bar","Exeed, West Walk","Marakez Building","Sheikha Salon","Luna & Sol Spa and Beauty","Phaze Doha"]}
+      ]},
+    {g:"life", n:{en:"VIP car wash (Hi-Wash)",ar:"غسيل سيارة VIP (Hi-Wash)"}, d:{en:"1 mobile car wash a month within Doha. Book the Elite Package 3 working days ahead on +974 7048 7070.",ar:"غسلة سيارة متنقلة واحدة شهرياً داخل الدوحة. احجز باقة Elite قبل 3 أيام عمل على ‎+974 7048 7070."}},
+    {g:"life", n:{en:"Visa ENTERTAINER offers",ar:"عروض Visa ENTERTAINER"}, d:{en:"2-for-1 dining, leisure and wellness offers in the Visa Airport Companion app.",ar:"عروض اثنين بسعر واحد في المطاعم والترفيه والعافية عبر تطبيق Visa Airport Companion."}},
+    {g:"shop", n:{en:"Buyer's protection",ar:"حماية المشتريات"}, d:{en:"Theft, accidental damage or non-delivery of new items paid in full with the card, for 365 days. Claim within 28 days.",ar:"السرقة أو التلف العرضي أو عدم التسليم للسلع الجديدة المدفوعة بالكامل بالبطاقة، لمدة 365 يوماً. قدّم المطالبة خلال 28 يوماً."}},
+    {g:"shop", n:{en:"Extended warranty",ar:"الضمان الممتد"}, d:{en:"Adds up to 1 year to the manufacturer's warranty on new items paid with the card.",ar:"يضيف حتى سنة إلى ضمان الشركة المصنعة للسلع الجديدة المدفوعة بالبطاقة."}},
+    {g:"shop", n:{en:"Fraud misuse protection",ar:"الحماية من الاحتيال"}, d:{en:"Unauthorised charges reimbursed up to US$3,000 per event and US$5,000 a year. Report at once and in writing within 30 days.",ar:"تعويض عن العمليات غير المصرح بها حتى 3,000 دولار للحادثة و5,000 دولار سنوياً. أبلغ فوراً وكتابياً خلال 30 يوماً."}},
+    {g:"shop", n:{en:"Use Avios beyond flights",ar:"استخدم الأفيوس خارج الرحلات"}, d:{en:"Convert to Marriott Bonvoy (1,000 → 500), Accor ALL (3,500 → 1,000) or Al Meera wafa points (3,250 → QR 50), or pay for Qatar Airways Holidays packages.",ar:"حوّلها إلى Marriott Bonvoy (1,000 ← 500) أو Accor ALL (3,500 ← 1,000) أو نقاط وفاء الميرة (3,250 ← 50 ر.ق)، أو ادفع بها باقات عطلات القطرية."}}
+  ];
+  const LIVE = {checkedAt:null, notes:[], changes:[]};
+  const SRC = [
+    {k:"features", url:"https://www.dohabank.com.qa/personal/cards/credit-card-products/qatar-airways-privilege-club-credit-card-features/"},
+    {k:"cinema", url:"https://www.dohabank.com.qa/al-riyada/free-movie-tickets/"},
+    {k:"gym", url:"https://www.dohabank.com.qa/personal/cards/credit-card-offers/complimentary-fitness-club-access/"},
+    {k:"valet", url:"https://www.dohabank.com.qa/al-riyada/complimentary-vip-valet-parking-and-vip-car-wash/"},
+    {k:"rates", url:"https://www.dohabank.com.qa/personal/cards/credit-card-products/qatar-airways-privilege-club-credit-card-by-doha-bank/"},
+    {k:"qa", url:"https://www.qatarairways.com/en-qa/Privilege-Club/our-partners/doha-bank-credit-cards.html"}
+  ];
+  const fmtDate = (iso, L) => { try { return new Date(iso).toLocaleDateString(L === "ar" ? "ar-QA" : "en-GB", {day:"numeric", month:"long", year:"numeric"}); } catch(e){ return iso; } };
+  const MONTHLY = ["cinema","gym","valet","wash"];
+  const DEFAULT_CAPS = {cinema:4, gym:5, valet:5, wash:1};
+  let B = {caps:{...DEFAULT_CAPS}, anniv:1, months:{}, years:{}};
+  let benTab = "travel";
+  let store = {kind:"local", ref:null, chain:Promise.resolve()};
+  try { const raw = localStorage.getItem("avios-benefits"); if (raw) B = Object.assign(B, JSON.parse(raw)); } catch(e){}
+
+  const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); };
+  const yearKey = () => { const d = new Date(); const m = d.getMonth()+1; return String(m >= (B.anniv||1) ? d.getFullYear() : d.getFullYear()-1); };
+  const M = () => (B.months[monthKey()] = B.months[monthKey()] || {});
+  const Y = () => (B.years[yearKey()] = B.years[yearKey()] || {});
+
+  function saveB(){
+    try { localStorage.setItem("avios-benefits", JSON.stringify(B)); } catch(e){}
+    if (store.kind === "db" && store.ref){
+      const snapshot = JSON.parse(JSON.stringify(B));
+      store.chain = store.chain.then(() => store.ref.set(snapshot)).catch(e => { if (e && e.code === "invalid_argument"){ store.kind = "ro"; renderBen(); } });
+    }
+  }
+
+  function renderStrip(){
+    const t = T(), bt = BT[lang], m = M();
+    const parts = MONTHLY.map(k => { const left = Math.max(0, (B.caps[k]||0) - (m[k]||0)); return left ? `${left} ${bt[k].toLowerCase()}` : null; }).filter(Boolean);
+    $("strip").innerHTML = (parts.length ? esc(t.strip(parts.join(" · "))) : esc(t.stripAll)) + ` · <a href="#tracker">${esc(t.stripLink)}</a>`;
+  }
+
+  function renderBen(){
+    const t = BT[lang], L = lang;
+    $("trH").textContent = t.trH; $("trLead").textContent = t.trLead;
+    $("benH").textContent = t.benH; $("benSub").textContent = t.sub;
+    $("adjH").textContent = t.adj; $("annivLbl").textContent = t.anniv; $("adjHint").textContent = t.adjHint;
+    const loc = L === "ar" ? "ar-QA" : "en-GB";
+    $("benMonthH").textContent = t.month;
+    { const now = new Date(), last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate(), dl = last - now.getDate();
+      $("benMonthName").textContent = now.toLocaleDateString(loc, {month:"long", year:"numeric"}) + " · " + t.daysLeft(dl); }
+    $("benYearH").textContent = t.year;
+    $("benYearName").textContent = t.from + " " + new Date(parseInt(yearKey(),10), (B.anniv||1)-1, 1).toLocaleDateString(loc, {month:"short", year:"numeric"});
+
+    const m = M();
+    $("tiles").innerHTML = MONTHLY.map(k => {
+      const used = m[k] || 0, cap = B.caps[k] || 0, full = used >= cap;
+      return `<div class="tile"><div class="tn">${t[k]}</div>
+        <div class="tc"><div><b class="${full ? "done" : ""}">${used}</b> <span>/ ${cap}</span></div>
+          <div class="ctr"><button type="button" data-k="${k}" data-d="-1" aria-label="minus" ${used<=0?"disabled":""}>−</button><button type="button" data-k="${k}" data-d="1" aria-label="plus" ${full?"disabled":""}>+</button></div></div>
+        <div class="bar"><i style="width:${cap ? Math.min(100, used/cap*100) : 0}%"></i></div>
+        <div class="left">${full ? t.allUsed : t.left(cap-used)}</div></div>`; }).join("");
+    $("tiles").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.k, d = parseInt(b.dataset.d,10), mm = M();
+      mm[k] = Math.max(0, Math.min(B.caps[k]||0, (mm[k]||0) + d)); saveB(); renderBen();
+    }));
+
+    const y = Y();
+    const rows = [
+      {k:"lounge", n:t.lounge, s:t.loungeS, kind:"count"},
+      {k:"fee", n:t.fee, target:120000, kind:"qar", s:v=>t.feeS(v>=120000 ? t.reached : t.short(fmt(120000-v)))},
+      {k:"flights", n:t.flights, target:14000, kind:"qar", s:v=>t.flightsS(v>=14000 ? t.reached : t.short(fmt(14000-v)))},
+      {k:"qp", n:t.qp, target:300, kind:"num", s:v=>t.qpS(v>=300 ? t.reached : t.qpLeft(300-v))}
+    ];
+    $("yrows").innerHTML = rows.map(r => {
+      const v = y[r.k] || 0;
+      if (r.kind === "count") return `<div class="yrow"><div><div class="yn">${r.n}</div><div class="ys">${r.s}</div></div>
+        <div class="cnt"><b>${v}</b><div class="ctr"><button type="button" data-y="${r.k}" data-d="-1" aria-label="minus" ${v<=0?"disabled":""}>−</button><button type="button" data-y="${r.k}" data-d="1" aria-label="plus">+</button></div></div></div>`;
+      return `<div class="yrow"><div><div class="yn">${r.n}</div><div class="ys">${r.s(v)}</div><div class="bar"><i style="width:${Math.min(100, v / r.target * 100)}%"></i></div></div>
+        <div class="amount"><span>${r.kind === "qar" ? I18N[lang].qar : "Q"}</span><input type="number" inputmode="numeric" min="0" step="${r.kind==="qar"?500:1}" value="${v}" data-yi="${r.k}" aria-label="${r.n}"></div></div>`;
+    }).join("");
+    $("yrows").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const yy = Y(); yy[b.dataset.y] = Math.max(0, (yy[b.dataset.y]||0) + parseInt(b.dataset.d,10)); saveB(); renderBen();
+    }));
+    $("yrows").querySelectorAll("input[data-yi]").forEach(inp => inp.addEventListener("change", () => {
+      const yy = Y(); yy[inp.dataset.yi] = Math.max(0, parseFloat(inp.value) || 0); saveB(); renderBen();
+    }));
+
+    $("adj").innerHTML = MONTHLY.map(k => `<label>${t[k]}<input type="number" min="0" max="99" value="${B.caps[k]||0}" data-cap="${k}"></label>`).join("");
+    $("adj").querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => {
+      B.caps[inp.dataset.cap] = Math.max(0, parseInt(inp.value,10) || 0); B.capsEdited = true; saveB(); renderBen();
+    }));
+    const sel = $("anniv");
+    sel.innerHTML = Array.from({length:12}, (_,i) => `<option value="${i+1}"${(B.anniv||1)===i+1?" selected":""}>${new Date(2026,i,1).toLocaleDateString(loc,{month:"long"})}</option>`).join("");
+    sel.onchange = () => { B.anniv = parseInt(sel.value,10); saveB(); renderBen(); };
+
+    $("benTabs").innerHTML = ["travel","life","shop"].map(g => `<label><input type="radio" name="bentab" value="${g}"${benTab===g?" checked":""}>${t.tabs[g]}</label>`).join("");
+    $("benTabs").querySelectorAll("input").forEach(r => r.addEventListener("change", () => { benTab = r.value; renderBen(); }));
+    const pick = o => esc(o && (o[L] || o.en) || "");
+    const locNote = LIVE.checkedAt ? t.locNote(fmtDate(LIVE.checkedAt, L)) : t.locStatic;
+    $("blist").innerHTML = BEN.filter(b => b.g === benTab).map(b => `<div class="brow"><div class="bn">${pick(b.n)}</div><div class="bd">${pick(b.d)}</div>${Array.isArray(b.loc) && b.loc.length ? `<div class="bd" style="margin-top:6px"><a href="#valet">${esc(t.locH)} →</a></div>` : ""}</div>`).join("");
+    renderValet(locNote);
+
+    $("benChecked").textContent = LIVE.checkedAt ? t.checked(fmtDate(LIVE.checkedAt, L)) : t.checkedStatic;
+    $("benLinks").innerHTML = SRC.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(t.links[s.k])}</a></li>`).join("");
+    const notes = (LIVE.notes||[]).filter(n => typeof n === "string" && n.trim());
+    const changes = (LIVE.changes||[]).filter(c => c && c.summary).slice(-5).reverse();
+    let nh = "";
+    if (notes.length) nh += `<div class="notes"><b>${esc(t.notesH)}</b><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+    if (changes.length) nh += `<div class="notes"><b>${esc(t.changesH)}</b><ul>${changes.map(c => `<li>${esc(fmtDate(c.at, L))}: ${esc(c.summary)}</li>`).join("")}</ul></div>`;
+    $("benNotes").innerHTML = nh; $("benNotes").hidden = !nh;
+
+    $("savewhere").textContent = store.kind === "db" ? t.acct : store.kind === "ro" ? t.ro : t.local;
+    $("xferH").textContent = t.xferH; $("xferHint").textContent = t.xferHint; $("xferCopy").textContent = t.xferCopy; $("xferApply").textContent = t.xferApply;
+    renderStrip();
+  }
+
+  /* ---- valet page ---- */
+  let vQuery = "", vProv = "all";
+  const mapsUrl = name => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name.replace(/\s*\(.*?\)\s*/g, " ").replace(/\s*:.*$/, "").replace(/\s+/g, " ").trim() + ", Doha, Qatar");
+  function renderValet(locNote){
+    const t = BT[lang], L = lang;
+    const pick = o => esc(o && (o[L] || o.en) || "");
+    const ben = BEN.find(b => Array.isArray(b.loc) && b.loc.length);
+    const groups = ben ? ben.loc : [];
+    const m = M(), cap = B.caps.valet || 0, used = m.valet || 0, left = Math.max(0, cap - used);
+    $("vH").textContent = t.vH; $("vLead").textContent = t.vLead;
+    $("vLeft").innerHTML = t.vLeft(left, cap);
+    const lb = $("vLog"); lb.textContent = left ? t.vLog : t.vFull; lb.disabled = !left;
+    $("vSearch").placeholder = t.vSearch; $("vClear").hidden = !vQuery;
+    $("vNote").textContent = t.vNote + " " + (locNote || "");
+    const favs = Array.isArray(B.favs) ? B.favs : [];
+    const q = vQuery.trim().toLowerCase();
+    const row = (name, tag) => {
+      const fav = favs.includes(name);
+      return `<div class="vrow"><div class="vn"><span>${esc(name)}</span>${tag || ""}</div>
+        <button type="button" class="star${fav ? " on" : ""}" data-fav="${esc(name)}" aria-label="${esc(fav ? t.vUnstar : t.vStar)}" aria-pressed="${fav}">★</button>
+        <a class="map" href="${mapsUrl(name)}" target="_blank" rel="noopener">${esc(t.vMap)}</a></div>`;
+    };
+    // one flat list: every location carries its own provider tag
+    const all = [];
+    groups.forEach((g, gi) => (g.items||[]).forEach(n => all.push({n, prov:pick(g.h), gi})));
+    all.sort((a,b) => a.n.localeCompare(b.n));
+    const provs = groups.map((g, gi) => ({gi, label:pick(g.h)}));
+    $("vProv").innerHTML = [`<label><input type="radio" name="vprov" value="all"${vProv==="all"?" checked":""}>${esc(t.vAll)}</label>`]
+      .concat(provs.map(p => `<label><input type="radio" name="vprov" value="${p.gi}"${String(vProv)===String(p.gi)?" checked":""}>${p.label}</label>`)).join("");
+    $("vProv").querySelectorAll("input").forEach(r => r.addEventListener("change", () => { vProv = r.value === "all" ? "all" : parseInt(r.value,10); renderValet(locNote); }));
+    const vis = all.filter(x => (vProv === "all" || x.gi === vProv) && (!q || x.n.toLowerCase().includes(q)));
+    const tagRow = x => row(x.n, `<span class="prov p${x.gi}">${esc(x.prov)}</span>`);
+    const favRows = vis.filter(x => favs.includes(x.n)).map(tagRow);
+    const rest = vis.filter(x => !favs.includes(x.n)).map(tagRow);
+    let html = "";
+    if (favRows.length) html += `<div class="vgroup"><h2>${esc(t.vFav)}</h2>${favRows.join("")}</div>`;
+    if (rest.length) html += `<div class="vgroup">${favRows.length ? `<h2>${esc(t.vAllLoc)}</h2>` : ""}${rest.join("")}</div>`;
+    $("vList").innerHTML = (favRows.length || rest.length) ? html : `<p class="vempty">${esc(t.vNone)}</p>`;
+    $("vList").querySelectorAll(".star").forEach(b => b.addEventListener("click", () => {
+      const n = b.dataset.fav; const f = Array.isArray(B.favs) ? B.favs.slice() : [];
+      const i = f.indexOf(n); if (i >= 0) f.splice(i,1); else f.push(n);
+      B.favs = f; saveB(); renderValet(locNote);
+    }));
+  }
+  $("vLog").addEventListener("click", () => {
+    const mm = M(); mm.valet = Math.min(B.caps.valet || 0, (mm.valet || 0) + 1); saveB(); renderBen();
+    const lb = $("vLog"); const keep = lb.textContent; lb.textContent = BT[lang].vLogged; setTimeout(() => renderBen(), 900);
+  });
+  $("vSearch").addEventListener("input", () => { vQuery = $("vSearch").value; renderBen(); });
+  $("vClear").addEventListener("click", () => { vQuery = ""; $("vSearch").value = ""; renderBen(); $("vSearch").focus(); });
+
+  $("xferCopy").addEventListener("click", () => {
+    const text = JSON.stringify(Object.assign({v:1}, B));
+    const ok = () => { $("xferToast").textContent = BT[lang].copied || "Copied"; setTimeout(()=>$("xferToast").textContent="", 2000); };
+    const fail = () => { $("xferIn").value = text; $("xferIn").select(); };
+    try { navigator.clipboard.writeText(text).then(ok, fail); } catch(e){ fail(); }
+  });
+  $("xferApply").addEventListener("click", () => {
+    try {
+      const d = JSON.parse($("xferIn").value);
+      if (!d || typeof d !== "object" || !d.caps || typeof d.months !== "object") throw 0;
+      B = {caps:{...DEFAULT_CAPS, ...d.caps}, anniv:d.anniv||1, months:d.months||{}, years:d.years||{}, capsEdited:!!d.capsEdited, favs:Array.isArray(d.favs)?d.favs:[]};
+      saveB(); renderBen(); $("xferIn").value = ""; $("xferToast").textContent = BT[lang].xferOk; setTimeout(()=>$("xferToast").textContent="", 2000);
+    } catch(e){ $("xferToast").textContent = BT[lang].xferBad; }
+  });
+
+  // installable: register the service worker where the host allows it (plain web hosts do; the claude.ai viewer does not)
+  try { if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude\.ai$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(()=>{}); } catch(e){}
+
+  async function connectStore(){
+    try {
+      if (!window.claude || typeof window.claude.use !== "function") return;
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || !user) return;
+      try {
+        db.doc("benefits/current").onSnapshot(snap => {
+          if (!snap.exists) return;
+          const d = JSON.parse(JSON.stringify(snap.data() || {}));
+          if (Array.isArray(d.items) && d.items.length){
+            BEN = d.items.filter(i => i && i.g && i.n && i.d);
+            LIVE.checkedAt = d.checkedAt || null; LIVE.notes = d.notes || []; LIVE.changes = d.changes || [];
+            if (d.allowances && !B.capsEdited){ for (const k of MONTHLY) if (Number.isFinite(d.allowances[k])) B.caps[k] = d.allowances[k]; }
+            renderBen();
+          }
+        }, () => {});
+      } catch(e){}
+      const id = await user.id(); if (!id) return;
+      const ref = db.doc("data/users/" + id + "/benefits");
+      store.ref = ref; store.kind = "db";
+      let first = true;
+      ref.onSnapshot(snap => {
+        if (snap.exists){ const d = JSON.parse(JSON.stringify(snap.data() || {})); if (d && d.caps){ B = {caps:{...DEFAULT_CAPS, ...d.caps}, anniv:d.anniv||1, months:d.months||{}, years:d.years||{}, capsEdited:!!d.capsEdited, favs:Array.isArray(d.favs)?d.favs:[]}; try { localStorage.setItem("avios-benefits", JSON.stringify(B)); } catch(e){} } }
+        else if (first){ saveB(); }
+        first = false; renderBen();
+      }, () => { store.kind = "local"; store.ref = null; renderBen(); });
+      renderBen();
+    } catch(e){}
+  }
+
+  applyLang(); syncSlider(); calc(); renderBen(); route(); connectStore();
+})();
+</script>
+</body>
+</html>
