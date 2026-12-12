@@ -10,24 +10,6 @@ A single-page tool for the Doha Bank Qatar Airways Privilege Club Visa Infinite 
 
 English and Arabic (RTL). Light and dark mode. Installable on a phone as an app.
 
-## Files
-
-| File | Purpose |
-|---|---|
-| `index.html` | The whole app (HTML, CSS, JS). No build step. |
-| `manifest.json` | Makes the page installable ("Add to Home Screen"); includes shortcuts to Valet and Tracker. |
-| `sw.js` | Service worker: caches the app so it opens offline. |
-| `icon-*.png` | App icons. |
-
-## Deploy on GitHub Pages
-
-1. In the `AvioQ` repository, upload these files to its root.
-2. In the repository go to **Settings → Pages**.
-3. Under **Build and deployment**, set *Source* to **Deploy from a branch**, pick the `main` branch and the `/ (root)` folder, then **Save**.
-4. After a minute the site is live at `https://<your-username>.github.io/AvioQ/`.
-5. On your phone open that address, then **Share → Add to Home Screen** (iOS) or the **Install app** prompt (Android). Open `…/#valet` to land on the valet list.
-
-Every later change is just a commit to `main`; Pages redeploys automatically. If a change does not show on an installed copy, bump `CACHE` in `sw.js` (for example `qr-avios-v2`) so the service worker refreshes.
 
 ## Where your data lives
 
