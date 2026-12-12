@@ -1,4 +1,4 @@
-# Doha Bank – QR Privilege Club Calculator
+# AvioQ
 
 A single-page tool for the Doha Bank Qatar Airways Privilege Club Visa Infinite card:
 
